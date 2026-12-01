@@ -14,7 +14,7 @@
     "ext-openssl": "*",
     "ext-sodium": "*",
     "guzzlehttp/guzzle": "^8.6.0",
-    "lcobucci/clock": "^3.6",
+    "lcobucci/clock": "^3.7",
     "lcobucci/jwt": "^5.7",
     "nesbot/carbon": "^3.15.1"
   },
