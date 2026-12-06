@@ -8,3 +8,5 @@
 *.pem
 /AGENTS.md
 /.agents/skills/
+/CLAUDE.md
+/.claude/skills/
