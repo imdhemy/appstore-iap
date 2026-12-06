@@ -12,7 +12,7 @@ composer ai:publish -- codex
 composer ai:publish -- claude
 ```
 
-The publisher copies only the adapter's root entries. It follows adapter links, embeds all baseline guidelines in the entry point, replaces its generated destinations, and removes stale generated skills. Do not put unrelated root files in an adapter.
+The publisher copies only the files and links the adapter defines. It follows adapter links, embeds all baseline guidelines in the entry point, replaces each generated path, and removes stale generated skills. Other files in a shared directory, such as `.claude/settings.json`, are left untouched. Do not put unrelated files in an adapter.
 
 ## Ownership
 

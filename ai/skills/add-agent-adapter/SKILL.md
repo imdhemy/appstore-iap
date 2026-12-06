@@ -22,7 +22,7 @@ Create `ai/adapters/<agent>/` with a lowercase, hyphenated name.
 - Add only required agent-specific configuration; keep shared content canonical.
 - Add generated destinations to the root `.gitignore`.
 
-The publisher follows links, embeds baseline guidelines in the entry point, and replaces the adapter's project-root entries. Include only paths the adapter owns.
+The publisher follows links, embeds baseline guidelines in the entry point, and replaces each file or link the adapter defines at the same path under the project root. Include only paths the adapter owns.
 
 ## Verify manually
 

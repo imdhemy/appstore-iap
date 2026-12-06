@@ -52,9 +52,11 @@ while IFS= read -r entry; do
     fi
 done < "$temporary/links"
 
-for source in "$staging"/* "$staging"/.[!.]* "$staging"/..?*; do
-    [ -e "$source" ] || [ -L "$source" ] || continue
-    target="$root/$(basename "$source")"
+find "$source_dir" \( -type f -o -type l \) ! -name .gitkeep | LC_ALL=C sort > "$temporary/outputs"
+while IFS= read -r entry; do
+    relative="${entry#"$source_dir"/}"
+    target="$root/$relative"
     rm -rf "$target"
-    cp -R "$source" "$target"
-done
+    mkdir -p "$(dirname "$target")"
+    cp -R "$staging/$relative" "$target"
+done < "$temporary/outputs"
