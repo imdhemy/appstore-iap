@@ -2,59 +2,121 @@
 
 set -eu
 
-if [ "$#" -ne 1 ] || [ -z "${1-}" ]; then
-    printf 'Usage: composer ai:publish -- <agent>\n' >&2
-    exit 1
-fi
-
 root="$(CDPATH= cd -P "$(dirname "$0")/.." && pwd)"
-adapter="$1"
-case "$adapter" in
-    .|..|*/*)
-        printf 'Expected an adapter directory name: %s\n' "$adapter" >&2
-        exit 1
-        ;;
-esac
+source_root="$root/ai"
+manifest="$source_root/publish.yaml"
 
-source_dir="$root/ai/adapters/$adapter"
-if [ ! -d "$source_dir" ]; then
-    printf 'No adapter directory: %s\n' "$adapter" >&2
+if [ ! -f "$manifest" ]; then
+    printf 'Missing publisher manifest: %s\n' "$manifest" >&2
     exit 1
 fi
 
 temporary="$(mktemp -d)"
 trap 'rm -rf "$temporary"' 0
-staging="$temporary/adapter"
-mkdir "$staging"
-cp -RL "$source_dir/." "$staging/"
-find "$staging" -type f -name .gitkeep -exec rm -f {} +
+records="$temporary/records"
+ignores="$temporary/ignores"
+mappings="$temporary/mappings"
 
-composed="$temporary/instructions.md"
-cat "$root/ai/instructions.md" > "$composed"
-find "$root/ai/guidelines" -type f -name '*.md' | LC_ALL=C sort > "$temporary/guidelines"
-while IFS= read -r guideline; do
-    printf '\n\n---\n\n<!-- %s -->\n\n' "${guideline#"$root"/}" >> "$composed"
-    cat "$guideline" >> "$composed"
-    printf '\n' >> "$composed"
-done < "$temporary/guidelines"
+awk '
+    function error(message) {
+        print "Invalid publish manifest: " message > "/dev/stderr"
+        exit 1
+    }
+    /^[[:space:]]*($|#)/ { next }
+    $0 == "ignore:" {
+        section = "ignore"
+        next
+    }
+    $0 == "mappings:" {
+        section = "mappings"
+        source = ""
+        next
+    }
+    section == "ignore" && $0 ~ /^  - [^[:space:]].*$/ {
+        print "I\t" substr($0, 5)
+        next
+    }
+    section == "mappings" && $0 ~ /^  [^[:space:]][^:]*:[[:space:]]*$/ {
+        source = substr($0, 3)
+        sub(/:[[:space:]]*$/, "", source)
+        next
+    }
+    section == "mappings" && source != "" && $0 ~ /^    - [^[:space:]].*$/ {
+        print "M\t" source "\t" substr($0, 7)
+        next
+    }
+    { error($0) }
+' "$manifest" > "$records"
 
-find "$source_dir" -type l > "$temporary/links"
-while IFS= read -r entry; do
-    [ -f "$entry" ] || continue
-    link="$(readlink "$entry")"
-    case "$link" in
-        /*) resolved="$link" ;;
-        *) resolved="$(dirname "$entry")/$link" ;;
+tab="$(printf '\t')"
+while IFS="$tab" read -r kind first second; do
+    case "$kind" in
+        I) printf '%s\n' "$first" >> "$ignores" ;;
+        M) printf '%s\t%s\n' "$first" "$second" >> "$mappings" ;;
+        *)
+            printf 'Invalid publisher manifest record\n' >&2
+            exit 1
+            ;;
     esac
-    resolved="$(CDPATH= cd -P "$(dirname "$resolved")" && pwd)/$(basename "$resolved")"
-    if [ "$resolved" = "$root/ai/instructions.md" ]; then
-        cp "$composed" "$staging/${entry#"$source_dir"/}"
-    fi
-done < "$temporary/links"
+done < "$records"
 
-for source in "$staging"/* "$staging"/.[!.]* "$staging"/..?*; do
-    [ -e "$source" ] || [ -L "$source" ] || continue
-    target="$root/$(basename "$source")"
-    rm -rf "$target"
-    cp -R "$source" "$target"
-done
+if [ ! -s "$mappings" ]; then
+    printf 'Publisher manifest has no mappings\n' >&2
+    exit 1
+fi
+
+is_safe_path() {
+    case "$1" in
+        ''|/*|..|../*|*/../*|*//*) return 1 ;;
+    esac
+
+    return 0
+}
+
+publish_directory() {
+    source_path="$1"
+    target_path="$2"
+    staging="$temporary/staging"
+
+    rm -rf "$staging"
+    mkdir "$staging"
+    COPYFILE_DISABLE=1 cp -R "$source_path/." "$staging/"
+
+    if [ -f "$ignores" ]; then
+        while IFS= read -r ignored; do
+            [ -n "$ignored" ] || continue
+            if ! is_safe_path "$ignored"; then
+                printf 'Unsafe ignored path: %s\n' "$ignored" >&2
+                exit 1
+            fi
+            rm -rf "$staging/${ignored%/}"
+        done < "$ignores"
+    fi
+
+    rm -rf "$target_path"
+    mkdir -p "$target_path"
+    COPYFILE_DISABLE=1 cp -R "$staging/." "$target_path/"
+}
+
+while IFS="$tab" read -r source target; do
+    if ! is_safe_path "$source" || ! is_safe_path "$target"; then
+        printf 'Unsafe mapping: %s -> %s\n' "$source" "$target" >&2
+        exit 1
+    fi
+
+    source_path="$source_root/${source%/}"
+    target_path="$root/${target%/}"
+    if [ ! -e "$source_path" ]; then
+        printf 'Mapped source does not exist: %s\n' "$source" >&2
+        exit 1
+    fi
+
+    if [ -d "$source_path" ]; then
+        publish_directory "$source_path" "$target_path"
+        continue
+    fi
+
+    mkdir -p "$(dirname "$target_path")"
+    rm -rf "$target_path"
+    cp "$source_path" "$target_path"
+done < "$mappings"
