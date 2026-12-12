@@ -3,8 +3,10 @@
 namespace Imdhemy\AppStore\ValueObjects;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use Imdhemy\AppStore\Jws\JsonWebSignature;
-use Imdhemy\AppStore\Jws\UnEncryptedTokenConcern;
+use Lcobucci\JWT\Token\DataSet;
+use Lcobucci\JWT\Token\Signature;
 
 /**
  * Class JwsTransactionInfo
@@ -14,8 +16,6 @@ use Imdhemy\AppStore\Jws\UnEncryptedTokenConcern;
  */
 final class JwsTransactionInfo implements JsonWebSignature
 {
-    use UnEncryptedTokenConcern;
-
     public const ENVIRONMENT_SANDBOX = 'Sandbox';
     public const ENVIRONMENT_PRODUCTION = 'Production';
 
@@ -83,6 +83,78 @@ final class JwsTransactionInfo implements JsonWebSignature
     public function getSignature(): string
     {
         return $this->jws->getSignature();
+    }
+
+    /** @inheritDoc */
+    public function headers(): DataSet
+    {
+        return $this->jws->headers();
+    }
+
+    /** @inheritDoc */
+    public function isPermittedFor(string $audience): bool
+    {
+        return $this->jws->isPermittedFor($audience);
+    }
+
+    /** @inheritDoc */
+    public function isIdentifiedBy(string $id): bool
+    {
+        return $this->jws->isIdentifiedBy($id);
+    }
+
+    /** @inheritDoc */
+    public function isRelatedTo(string $subject): bool
+    {
+        return $this->jws->isRelatedTo($subject);
+    }
+
+    /** @inheritDoc */
+    public function hasBeenIssuedBy(string ...$issuers): bool
+    {
+        return $this->jws->hasBeenIssuedBy(...$issuers);
+    }
+
+    /** @inheritDoc */
+    public function hasBeenIssuedBefore(DateTimeInterface $now): bool
+    {
+        return $this->jws->hasBeenIssuedBefore($now);
+    }
+
+    /** @inheritDoc */
+    public function isMinimumTimeBefore(DateTimeInterface $now): bool
+    {
+        return $this->jws->isMinimumTimeBefore($now);
+    }
+
+    /** @inheritDoc */
+    public function isExpired(DateTimeInterface $now): bool
+    {
+        return $this->jws->isExpired($now);
+    }
+
+    /** @inheritDoc */
+    public function toString(): string
+    {
+        return $this->jws->toString();
+    }
+
+    /** @inheritDoc */
+    public function claims(): DataSet
+    {
+        return $this->jws->claims();
+    }
+
+    /** @inheritDoc */
+    public function signature(): Signature
+    {
+        return $this->jws->signature();
+    }
+
+    /** @inheritDoc */
+    public function payload(): string
+    {
+        return $this->jws->payload();
     }
 
     /**

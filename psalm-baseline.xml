@@ -39,48 +39,6 @@
       <code><![CDATA[$signedPayload]]></code>
     </MixedArgument>
   </file>
-  <file src="src/Jws/UnEncryptedTokenConcern.php">
-    <MixedMethodCall>
-      <code><![CDATA[claims]]></code>
-      <code><![CDATA[hasBeenIssuedBefore]]></code>
-      <code><![CDATA[hasBeenIssuedBy]]></code>
-      <code><![CDATA[headers]]></code>
-      <code><![CDATA[isExpired]]></code>
-      <code><![CDATA[isIdentifiedBy]]></code>
-      <code><![CDATA[isMinimumTimeBefore]]></code>
-      <code><![CDATA[isPermittedFor]]></code>
-      <code><![CDATA[isRelatedTo]]></code>
-      <code><![CDATA[payload]]></code>
-      <code><![CDATA[signature]]></code>
-      <code><![CDATA[toString]]></code>
-    </MixedMethodCall>
-    <UndefinedThisPropertyFetch>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-      <code><![CDATA[$this->token]]></code>
-    </UndefinedThisPropertyFetch>
-  </file>
   <file src="src/Receipts/ReceiptResponse.php">
     <MixedArgument>
       <code><![CDATA[$body['status']]]></code>
