@@ -77,13 +77,9 @@ final class JwsTransactionInfoTest extends TestCase
     public function it_exposes_the_wrapped_token_through_the_unencrypted_token_api(): void
     {
         $jws = Parser::toJws($this->faker->jwsOf(['bundleId' => 'com.example.app']));
+        $now = new DateTimeImmutable('@0');
 
         $sut = new JwsTransactionInfo($jws);
-
-        // Regression test: these UnencryptedToken methods used to read a
-        // $token property that only exists on the Jws class, so every call
-        // raised "Undefined property: JwsTransactionInfo::$token".
-        $now = new DateTimeImmutable('@0');
 
         $this->assertEquals($jws->claims(), $sut->claims());
         $this->assertEquals($jws->headers(), $sut->headers());

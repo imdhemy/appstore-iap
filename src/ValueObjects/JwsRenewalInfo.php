@@ -87,105 +87,73 @@ final class JwsRenewalInfo implements JsonWebSignature
         return $this->jws->getSignature();
     }
 
-    /**
-     * Returns the token headers
-     *
-     * The UnencryptedToken methods below delegate to the wrapped JWS. This
-     * class previously used UnEncryptedTokenConcern, whose methods read a
-     * $token property that only exists on the Jws class itself, so calling
-     * any of them here raised an "Undefined property" error.
-     */
+    /** @inheritDoc */
     public function headers(): DataSet
     {
         return $this->jws->headers();
     }
 
-    /**
-     * Returns if the token is allowed to be used by the audience
-     * @param non-empty-string $audience
-     */
+    /** @inheritDoc */
     public function isPermittedFor(string $audience): bool
     {
         return $this->jws->isPermittedFor($audience);
     }
 
-    /**
-     * Returns if the token has the given id
-     * @param non-empty-string $id
-     */
+    /** @inheritDoc */
     public function isIdentifiedBy(string $id): bool
     {
         return $this->jws->isIdentifiedBy($id);
     }
 
-    /**
-     * Returns if the token has the given subject
-     * @param non-empty-string $subject
-     */
+    /** @inheritDoc */
     public function isRelatedTo(string $subject): bool
     {
         return $this->jws->isRelatedTo($subject);
     }
 
-    /**
-     * Returns if the token was issued by any of given issuers
-     */
+    /** @inheritDoc */
     public function hasBeenIssuedBy(string ...$issuers): bool
     {
         return $this->jws->hasBeenIssuedBy(...$issuers);
     }
 
-    /**
-     * Returns if the token was issued before of given time
-     */
+    /** @inheritDoc */
     public function hasBeenIssuedBefore(DateTimeInterface $now): bool
     {
         return $this->jws->hasBeenIssuedBefore($now);
     }
 
-    /**
-     * Returns if the token minimum time is before than given time
-     */
+    /** @inheritDoc */
     public function isMinimumTimeBefore(DateTimeInterface $now): bool
     {
         return $this->jws->isMinimumTimeBefore($now);
     }
 
-    /**
-     * Returns if the token is expired
-     */
+    /** @inheritDoc */
     public function isExpired(DateTimeInterface $now): bool
     {
         return $this->jws->isExpired($now);
     }
 
-    /**
-     * Returns an encoded representation of the token
-     */
+    /** @inheritDoc */
     public function toString(): string
     {
         return $this->jws->toString();
     }
 
-    /**
-     * Returns the token claims
-     */
+    /** @inheritDoc */
     public function claims(): DataSet
     {
         return $this->jws->claims();
     }
 
-    /**
-     * Returns the token signature
-     */
+    /** @inheritDoc */
     public function signature(): Signature
     {
         return $this->jws->signature();
     }
 
-    /**
-     * Returns the token payload
-     */
+    /** @inheritDoc */
     public function payload(): string
     {
         return $this->jws->payload();
