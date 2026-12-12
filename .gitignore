@@ -6,5 +6,7 @@
 .php-cs-fixer.cache
 .idea/
 *.pem
-/AGENTS.md
-/.agents/skills/
+
+# Generated AI guidance
+/.agents/
+/.claude/

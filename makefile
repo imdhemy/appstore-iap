@@ -1,4 +1,4 @@
-.PHONY: build bash start
+.PHONY: build bash publish start
 
 start: build
 	$(MAKE) bash
@@ -8,6 +8,9 @@ build:
 
 bash:
 	docker run --rm -it --name appstore-iap-container -v "$(CURDIR):/var/www" imdhemy/appstore-iap bash
+
+publish: build
+	docker run --rm --name appstore-iap-container -v "$(CURDIR):/var/www" imdhemy/appstore-iap composer ai:publish
 
 %:
 	@:
